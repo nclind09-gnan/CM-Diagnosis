@@ -267,13 +267,15 @@ def score_faults(selected_tags, technique_filter=None):
 # ------------------------------------------------------------------
 
 def section_label(text, color=AMBER):
-    return Label(text=text, color=color, bold=True, size_hint_y=None, height=dp(28),
-                 halign="left", valign="middle", text_size=(Window.width - dp(20), dp(28)))
+    lbl = Label(text=text, color=color, bold=True, size_hint_y=None, height=dp(28),
+                halign="left", valign="middle")
+    lbl.bind(width=lambda inst, val: setattr(lbl, "text_size", (val, dp(28))))
+    return lbl
 
 
 def body_label(text, color=TEXT):
-    lbl = Label(text=text, color=color, size_hint_y=None, halign="left", valign="top",
-                text_size=(Window.width - dp(30), None))
+    lbl = Label(text=text, color=color, size_hint_y=None, halign="left", valign="top")
+    lbl.bind(width=lambda inst, val: setattr(lbl, "text_size", (val, None)))
     lbl.bind(texture_size=lambda inst, val: setattr(lbl, "height", val[1] + dp(6)))
     return lbl
 
@@ -316,10 +318,11 @@ def result_card(score, matched, fault):
         bg = Rectangle(pos=box.pos, size=box.size)
     box.bind(pos=lambda i, v: setattr(bg, "pos", v), size=lambda i, v: setattr(bg, "size", v))
 
-    box.add_widget(Label(text="[b]%s[/b]  (%s, %d/%d signs)" % (
+    header_lbl = Label(text="[b]%s[/b]  (%s, %d/%d signs)" % (
         fault["name"], fault["technique"], matched, len(fault["tags"])),
-        markup=True, color=AMBER, size_hint_y=None, height=dp(26),
-        halign="left", text_size=(Window.width - dp(50), dp(26))))
+        markup=True, color=AMBER, size_hint_y=None, height=dp(26), halign="left")
+    header_lbl.bind(width=lambda inst, val: setattr(header_lbl, "text_size", (val, dp(26))))
+    box.add_widget(header_lbl)
     box.add_widget(body_label("Likely causes:\n- " + "\n- ".join(fault["causes"]), MUTED))
     box.add_widget(body_label("Recommendations:\n" +
                                "\n".join("%d. %s" % (i + 1, a) for i, a in enumerate(fault["actions"])), TEXT))
